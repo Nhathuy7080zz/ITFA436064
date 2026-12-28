@@ -164,6 +164,37 @@ QLabel {{
     background-color: transparent;
 }}
 
+QFrame#topHeaderBar {{
+    background-color: {t.panel_bg};
+    border: none;
+    border-bottom: 1px solid {t.border};
+    border-radius: 0px;
+}}
+
+QLabel#headerSchool {{
+    color: {t.text_muted};
+    font-size: 11px;
+    font-weight: 500;
+}}
+
+QLabel#headerCourse {{
+    color: {t.text};
+    font-size: 14px;
+    font-weight: 600;
+}}
+
+QLabel#headerStudentName {{
+    color: {t.text};
+    font-size: 13px;
+    font-weight: 600;
+}}
+
+QLabel#headerStudentId {{
+    color: {t.text_muted};
+    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-size: 11px;
+}}
+
 QLabel#muted {{
     color: {t.text_muted};
     font-size: 12px;

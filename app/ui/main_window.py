@@ -25,7 +25,16 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from app.config import DEVICE_INFO, DEVICE_KEYS, AppConfig
+from app.config import (
+    COURSE_NAME,
+    DEVICE_INFO,
+    DEVICE_KEYS,
+    FACULTY_NAME,
+    STUDENT_ID,
+    STUDENT_NAME,
+    UNIVERSITY_NAME,
+    AppConfig,
+)
 from app.models import DeviceModes, DeviceState, FirebaseState, Thresholds, WeatherData
 from app.services.automation import apply_auto_rules, evaluate_device
 from app.services.firebase_service import FirebaseService
@@ -101,14 +110,6 @@ def _v_divider(height: int | None = None) -> QFrame:
     return line
 
 
-def _h_divider() -> QFrame:
-    line = QFrame()
-    line.setObjectName("divider")
-    line.setFixedHeight(1)
-    line.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-    return line
-
-
 class MainWindow(QMainWindow):
     def __init__(
         self,
@@ -171,10 +172,18 @@ class MainWindow(QMainWindow):
             self._bootstrap_firebase()
 
     # ------------------------------------------------------------------
-    # Xây dựng giao diện (không có banner H1 thừa — tiêu đề nằm ở thanh cửa sổ Windows)
+    # Xây dựng giao diện: thanh thông tin học vụ mỏng ở trên cùng + vùng nội dung
     # ------------------------------------------------------------------
     def _build_ui(self) -> None:
-        scroll = QScrollArea(self)
+        shell = QWidget(self)
+        shell_layout = QVBoxLayout(shell)
+        shell_layout.setContentsMargins(0, 0, 0, 0)
+        shell_layout.setSpacing(0)
+
+        self.top_header = self._build_academic_header()
+        shell_layout.addWidget(self.top_header)
+
+        scroll = QScrollArea(shell)
         scroll.setObjectName("mainScroll")
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -182,7 +191,8 @@ class MainWindow(QMainWindow):
         content = QWidget()
         content.setObjectName("scrollContent")
         scroll.setWidget(content)
-        self.setCentralWidget(scroll)
+        shell_layout.addWidget(scroll, 1)
+        self.setCentralWidget(shell)
 
         root = QVBoxLayout(content)
         root.setContentsMargins(14, 10, 14, 10)
@@ -192,6 +202,64 @@ class MainWindow(QMainWindow):
         root.addWidget(self._build_weather_strip())
         root.addLayout(self._build_workspace(), 4)
         root.addWidget(self._build_log_panel(), 1)
+
+    def _build_academic_header(self) -> QFrame:
+        bar = QFrame()
+        bar.setObjectName("topHeaderBar")
+        bar.setFixedHeight(52)
+
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(16, 6, 16, 6)
+        row.setSpacing(12)
+
+        # Khối trái: trường/khoa + tên môn học
+        course_col = QVBoxLayout()
+        course_col.setContentsMargins(0, 0, 0, 0)
+        course_col.setSpacing(1)
+        self.school_label = QLabel(f"{UNIVERSITY_NAME} · {FACULTY_NAME}")
+        self.school_label.setObjectName("headerSchool")
+        self.course_label = QLabel(f"Môn học: {COURSE_NAME}")
+        self.course_label.setObjectName("headerCourse")
+        course_col.addWidget(self.school_label)
+        course_col.addWidget(self.course_label)
+
+        # Khối sinh viên: họ tên + MSSV
+        student_col = QVBoxLayout()
+        student_col.setContentsMargins(0, 0, 0, 0)
+        student_col.setSpacing(1)
+        self.student_name_label = QLabel(STUDENT_NAME)
+        self.student_name_label.setObjectName("headerStudentName")
+        self.student_name_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
+        self.student_id_label = QLabel(f"MSSV: {STUDENT_ID}")
+        self.student_id_label.setObjectName("headerStudentId")
+        self.student_id_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
+        student_col.addWidget(self.student_name_label)
+        student_col.addWidget(self.student_id_label)
+
+        # Nút tiện ích bên phải
+        self.refresh_btn = QPushButton("Cập nhật thời tiết")
+        self.refresh_btn.setObjectName("primaryBtn")
+        self.refresh_btn.setFixedHeight(28)
+        self.refresh_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.refresh_btn.clicked.connect(self.refresh_weather)
+
+        self.theme_btn = QPushButton("Giao diện sáng")
+        self.theme_btn.setFixedHeight(28)
+        self.theme_btn.setMinimumWidth(108)
+        self.theme_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.theme_btn.clicked.connect(self._toggle_theme)
+
+        row.addLayout(course_col, 1)
+        row.addWidget(_v_divider(height=28), 0, Qt.AlignmentFlag.AlignVCenter)
+        row.addLayout(student_col)
+        row.addWidget(_v_divider(height=28), 0, Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(self.refresh_btn, 0, Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(self.theme_btn, 0, Qt.AlignmentFlag.AlignVCenter)
+        return bar
 
     def _build_error_banner(self) -> QFrame:
         self.error_banner = QFrame()
@@ -218,35 +286,8 @@ class MainWindow(QMainWindow):
         panel.setObjectName("panel")
         panel.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
-        vbox = QVBoxLayout(panel)
-        vbox.setContentsMargins(12, 8, 12, 6)
-        vbox.setSpacing(6)
-
-        # Thanh tiện ích gọn ngay trong thẻ thời tiết thay vì banner H1 riêng biệt
-        top_bar = QHBoxLayout()
-        top_bar.setSpacing(8)
-        heading = QLabel("Thời tiết hiện tại · TP. Hồ Chí Minh")
-        heading.setObjectName("sectionTitle")
-
-        self.refresh_btn = QPushButton("Cập nhật thời tiết")
-        self.refresh_btn.setObjectName("primaryBtn")
-        self.refresh_btn.setFixedHeight(26)
-        self.refresh_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.refresh_btn.clicked.connect(self.refresh_weather)
-
-        self.theme_btn = QPushButton("Giao diện sáng")
-        self.theme_btn.setObjectName("compactBtn")
-        self.theme_btn.setFixedHeight(26)
-        self.theme_btn.setMinimumWidth(104)
-        self.theme_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.theme_btn.clicked.connect(self._toggle_theme)
-
-        top_bar.addWidget(heading, 1)
-        top_bar.addWidget(self.refresh_btn)
-        top_bar.addWidget(self.theme_btn)
-
-        metrics_row = QHBoxLayout()
-        metrics_row.setContentsMargins(0, 2, 0, 0)
+        metrics_row = QHBoxLayout(panel)
+        metrics_row.setContentsMargins(4, 6, 4, 6)
         metrics_row.setSpacing(0)
 
         self.temp_cell = MetricCell("Nhiệt độ", "--°C", "Cảm nhận --°C")
@@ -266,10 +307,6 @@ class MainWindow(QMainWindow):
             metrics_row.addWidget(cell, 1)
             if idx < len(cells) - 1:
                 metrics_row.addWidget(_v_divider())
-
-        vbox.addLayout(top_bar)
-        vbox.addWidget(_h_divider())
-        vbox.addLayout(metrics_row)
         return panel
 
     def _build_workspace(self) -> QHBoxLayout:
