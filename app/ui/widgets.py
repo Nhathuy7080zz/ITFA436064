@@ -95,15 +95,15 @@ class MetricCell(QWidget):
         layout.setContentsMargins(12, 6, 12, 6)
         layout.setSpacing(2)
 
-        self._title = QLabel(title)
-        self._title.setObjectName("metricTitle")
+        title_lbl = QLabel(title)
+        title_lbl.setObjectName("metricTitle")
         self._value = QLabel(value)
         self._value.setObjectName("metricValue")
         self._subtitle = QLabel(subtitle)
         self._subtitle.setObjectName("muted")
         self._subtitle.setWordWrap(True)
 
-        layout.addWidget(self._title)
+        layout.addWidget(title_lbl)
         layout.addWidget(self._value)
         layout.addWidget(self._subtitle)
 
@@ -118,7 +118,6 @@ class Stepper(QFrame):
 
     def __init__(self, spinbox: QDoubleSpinBox | QSpinBox) -> None:
         super().__init__()
-        self.spinbox = spinbox
         self.setObjectName("stepperBox")
         self.setFixedHeight(28)
         self.setFixedWidth(134)
@@ -128,28 +127,28 @@ class Stepper(QFrame):
         spinbox.setLocale(C_LOCALE)
         spinbox.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.minus_btn = QPushButton("−")
-        self.minus_btn.setObjectName("stepBtn")
-        self.minus_btn.setFixedSize(24, 24)
-        self.minus_btn.setAutoRepeat(True)
-        self.minus_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.minus_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.minus_btn.clicked.connect(spinbox.stepDown)
+        minus_btn = QPushButton("−")
+        minus_btn.setObjectName("stepBtn")
+        minus_btn.setFixedSize(24, 24)
+        minus_btn.setAutoRepeat(True)
+        minus_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        minus_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        minus_btn.clicked.connect(spinbox.stepDown)
 
-        self.plus_btn = QPushButton("+")
-        self.plus_btn.setObjectName("stepBtn")
-        self.plus_btn.setFixedSize(24, 24)
-        self.plus_btn.setAutoRepeat(True)
-        self.plus_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.plus_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.plus_btn.clicked.connect(spinbox.stepUp)
+        plus_btn = QPushButton("+")
+        plus_btn.setObjectName("stepBtn")
+        plus_btn.setFixedSize(24, 24)
+        plus_btn.setAutoRepeat(True)
+        plus_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        plus_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        plus_btn.clicked.connect(spinbox.stepUp)
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(2, 1, 2, 1)
         layout.setSpacing(2)
-        layout.addWidget(self.minus_btn)
+        layout.addWidget(minus_btn)
         layout.addWidget(spinbox, 1)
-        layout.addWidget(self.plus_btn)
+        layout.addWidget(plus_btn)
 
 
 class DeviceCard(QFrame):
@@ -334,9 +333,8 @@ class ForecastTable(QTableWidget):
     def __init__(self) -> None:
         super().__init__(0, 5)
         self.setObjectName("forecastTable")
-        headers = ["Giờ", "Nhiệt độ", "Mưa", "Độ ẩm", "Trạng thái"]
-        self.setHorizontalHeaderLabels(headers)
-        for col in range(len(headers)):
+        self.setHorizontalHeaderLabels(["Giờ", "Nhiệt độ", "Mưa", "Độ ẩm", "Trạng thái"])
+        for col in range(5):
             item = self.horizontalHeaderItem(col)
             if item is not None:
                 align = (

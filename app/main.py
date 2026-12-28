@@ -12,6 +12,7 @@ if __package__ in (None, ""):
         sys.path.insert(0, root)
 
 from PyQt6.QtCore import QLocale
+from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QApplication
 
 from app.config import load_config
@@ -26,6 +27,7 @@ def main() -> int:
     config = load_config()
     app = QApplication(sys.argv)
     app.setApplicationName("Điều khiển 4 thiết bị IoT theo thời tiết")
+    app.setFont(QFont("Arial"))
     app.setStyleSheet(build_stylesheet(DARK_THEME))
 
     window = MainWindow(

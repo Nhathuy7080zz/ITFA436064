@@ -8,13 +8,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Thông tin trường, khoa, môn học và sinh viên hiển thị trên thanh đầu cửa sổ
-UNIVERSITY_NAME = "Trường ĐH Sư phạm Kỹ thuật TP.HCM"
-FACULTY_NAME = "Khoa Điện - Điện tử"
-COURSE_NAME = "Cơ sở và Ứng dụng IoT (ITFA436064)"
-STUDENT_NAME = "Phan Nhật Huy"
-STUDENT_ID = "24119138"
-
 DEVICE_KEYS = ("fan", "dehumidifier", "light", "curtain")
 
 # Ánh xạ 4 thiết bị giữa giao diện PyQt6, Firebase /iot_4devices/devices và GPIO 4-7 trên ESP32-S3

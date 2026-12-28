@@ -25,16 +25,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from app.config import (
-    COURSE_NAME,
-    DEVICE_INFO,
-    DEVICE_KEYS,
-    FACULTY_NAME,
-    STUDENT_ID,
-    STUDENT_NAME,
-    UNIVERSITY_NAME,
-    AppConfig,
-)
+from app.config import DEVICE_INFO, DEVICE_KEYS, AppConfig
 from app.models import DeviceModes, DeviceState, FirebaseState, Thresholds, WeatherData
 from app.services.automation import apply_auto_rules, evaluate_device
 from app.services.firebase_service import FirebaseService
@@ -51,7 +42,6 @@ from app.ui.widgets import (
 
 # ESP32 gửi nhịp esp32_last_sync mỗi 10s -> ngưỡng 30s để không nhấp nháy ngoại tuyến giữa các nhịp
 ESP32_STALE_SECONDS = 30.0
-MAX_LOG_LINES = 200
 WINDOW_MIN_WIDTH = 1160
 WINDOW_MIN_HEIGHT = 740
 
@@ -144,7 +134,7 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("Điều khiển 4 thiết bị IoT theo thời tiết")
         self.setMinimumSize(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
-        self.resize(1280, 800)
+        self.resize(1600, 900)
 
         self._weather_timer = QTimer(self)
         self._weather_timer.setInterval(config.weather_refresh_seconds * 1000)
@@ -216,29 +206,29 @@ class MainWindow(QMainWindow):
         course_col = QVBoxLayout()
         course_col.setContentsMargins(0, 0, 0, 0)
         course_col.setSpacing(1)
-        self.school_label = QLabel(f"{UNIVERSITY_NAME} · {FACULTY_NAME}")
-        self.school_label.setObjectName("headerSchool")
-        self.course_label = QLabel(f"Môn học: {COURSE_NAME}")
-        self.course_label.setObjectName("headerCourse")
-        course_col.addWidget(self.school_label)
-        course_col.addWidget(self.course_label)
+        school_label = QLabel("Trường ĐH Công nghệ Kỹ thuật TP.HCM · Khoa Điện - Điện tử")
+        school_label.setObjectName("headerSchool")
+        course_label = QLabel("Cơ sở và Ứng dụng IoT (ITFA436064)")
+        course_label.setObjectName("headerCourse")
+        course_col.addWidget(school_label)
+        course_col.addWidget(course_label)
 
         # Khối sinh viên: họ tên + MSSV
         student_col = QVBoxLayout()
         student_col.setContentsMargins(0, 0, 0, 0)
         student_col.setSpacing(1)
-        self.student_name_label = QLabel(STUDENT_NAME)
-        self.student_name_label.setObjectName("headerStudentName")
-        self.student_name_label.setAlignment(
+        student_name_label = QLabel("Phan Nhật Huy")
+        student_name_label.setObjectName("headerStudentName")
+        student_name_label.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )
-        self.student_id_label = QLabel(f"MSSV: {STUDENT_ID}")
-        self.student_id_label.setObjectName("headerStudentId")
-        self.student_id_label.setAlignment(
+        student_id_label = QLabel("MSSV: 24119138")
+        student_id_label.setObjectName("headerStudentId")
+        student_id_label.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )
-        student_col.addWidget(self.student_name_label)
-        student_col.addWidget(self.student_id_label)
+        student_col.addWidget(student_name_label)
+        student_col.addWidget(student_id_label)
 
         # Nút tiện ích bên phải
         self.refresh_btn = QPushButton("Cập nhật thời tiết")
@@ -328,21 +318,21 @@ class MainWindow(QMainWindow):
         title = QLabel("Thiết bị trong nhà (ESP32-S3 GPIO 4–7)")
         title.setObjectName("sectionTitle")
 
-        self.all_manual_btn = QPushButton("Tất cả thủ công")
-        self.all_manual_btn.setObjectName("compactBtn")
-        self.all_manual_btn.setFixedHeight(26)
-        self.all_manual_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.all_manual_btn.clicked.connect(lambda: self.set_all_modes("manual"))
+        all_manual_btn = QPushButton("Tất cả thủ công")
+        all_manual_btn.setObjectName("compactBtn")
+        all_manual_btn.setFixedHeight(26)
+        all_manual_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        all_manual_btn.clicked.connect(lambda: self.set_all_modes("manual"))
 
-        self.all_auto_btn = QPushButton("Tất cả tự động")
-        self.all_auto_btn.setObjectName("compactBtn")
-        self.all_auto_btn.setFixedHeight(26)
-        self.all_auto_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.all_auto_btn.clicked.connect(lambda: self.set_all_modes("auto"))
+        all_auto_btn = QPushButton("Tất cả tự động")
+        all_auto_btn.setObjectName("compactBtn")
+        all_auto_btn.setFixedHeight(26)
+        all_auto_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        all_auto_btn.clicked.connect(lambda: self.set_all_modes("auto"))
 
         header.addWidget(title, 1)
-        header.addWidget(self.all_manual_btn)
-        header.addWidget(self.all_auto_btn)
+        header.addWidget(all_manual_btn)
+        header.addWidget(all_auto_btn)
 
         grid = QGridLayout()
         grid.setHorizontalSpacing(10)
@@ -403,7 +393,6 @@ class MainWindow(QMainWindow):
         self.cloud_spin = self._make_pct_spin(80)
         self.rain_prob_spin = self._make_pct_spin(60)
 
-        self._steppers: list[Stepper] = []
         rows = [
             ("Quạt (cảm nhận ≥)", self.fan_apparent_spin),
             ("Quạt (nhiệt độ ≥)", self.fan_temp_spin),
@@ -412,12 +401,10 @@ class MainWindow(QMainWindow):
             ("Rèm (xác suất mưa ≥)", self.rain_prob_spin),
         ]
         for row_idx, (caption, spin) in enumerate(rows):
-            stepper = Stepper(spin)
-            self._steppers.append(stepper)
             label = QLabel(caption)
             label.setObjectName("deviceReason")
             grid.addWidget(label, row_idx, 0, Qt.AlignmentFlag.AlignVCenter)
-            grid.addWidget(stepper, row_idx, 1, Qt.AlignmentFlag.AlignRight)
+            grid.addWidget(Stepper(spin), row_idx, 1, Qt.AlignmentFlag.AlignRight)
             spin.valueChanged.connect(self._threshold_timer.start)
 
         vbox.addLayout(grid)
@@ -474,10 +461,10 @@ class MainWindow(QMainWindow):
         title = QLabel("Nhật ký hoạt động")
         title.setObjectName("sectionTitle")
 
-        self.clear_log_btn = QPushButton("Xóa")
-        self.clear_log_btn.setObjectName("compactBtn")
-        self.clear_log_btn.setFixedHeight(24)
-        self.clear_log_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        clear_btn = QPushButton("Xóa")
+        clear_btn.setObjectName("compactBtn")
+        clear_btn.setFixedHeight(24)
+        clear_btn.setCursor(Qt.CursorShape.PointingHandCursor)
 
         self.toggle_log_btn = QPushButton("Ẩn")
         self.toggle_log_btn.setObjectName("compactBtn")
@@ -486,17 +473,17 @@ class MainWindow(QMainWindow):
 
         header.addWidget(title)
         header.addStretch(1)
-        header.addWidget(self.clear_log_btn)
+        header.addWidget(clear_btn)
         header.addWidget(self.toggle_log_btn)
 
         self.log_view = QPlainTextEdit()
         self.log_view.setObjectName("logView")
         self.log_view.setReadOnly(True)
-        self.log_view.setMaximumBlockCount(MAX_LOG_LINES)
+        self.log_view.setMaximumBlockCount(200)
         self.log_view.setMinimumHeight(60)
         self.log_view.setMaximumHeight(152)
 
-        self.clear_log_btn.clicked.connect(self.log_view.clear)
+        clear_btn.clicked.connect(self.log_view.clear)
         self.toggle_log_btn.clicked.connect(self._toggle_log)
 
         vbox.addLayout(header)
@@ -523,7 +510,7 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.firebase_status)
         bar.addWidget(_v_divider(height=14))
         bar.addWidget(self.esp32_status)
-        bar.addPermanentWidget(self.sync_info_label)
+        # bar.addPermanentWidget(self.sync_info_label)
 
     # ------------------------------------------------------------------
     # Giao diện Sáng / Tối, thông báo lỗi, nhật ký & thanh trạng thái

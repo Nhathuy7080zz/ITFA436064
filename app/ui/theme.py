@@ -150,7 +150,7 @@ def build_stylesheet(t: Theme) -> str:
 QMainWindow, QWidget#scrollContent {{
     background-color: {t.window_bg};
     color: {t.text};
-    font-family: "Segoe UI", sans-serif;
+    font-family: "Arial", sans-serif;
     font-size: 13px;
 }}
 
@@ -191,7 +191,7 @@ QLabel#headerStudentName {{
 
 QLabel#headerStudentId {{
     color: {t.text_muted};
-    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-family: "Arial", sans-serif;
     font-size: 11px;
 }}
 
@@ -440,7 +440,7 @@ QPlainTextEdit#logView {{
     border: 1px solid {t.border};
     border-radius: 5px;
     padding: 4px 6px;
-    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-family: "Arial", sans-serif;
     font-size: 11px;
 }}
 
@@ -448,7 +448,7 @@ QStatusBar {{
     background-color: {t.panel_bg};
     border-top: 1px solid {t.border};
     color: {t.text_secondary};
-    font-size: 11px;
+    font-size: 8px;
 }}
 
 QStatusBar::item {{
